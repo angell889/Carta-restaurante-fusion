@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carta digital - Fusión España & Argentina</title>
+  <style>
+    :root{--bg:#f6f7f9;--card:#fff;--accent:#b33;--muted:#666}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg); margin:0; padding:24px; color:#111}
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    h1{margin:0;font-size:1.6rem;color:var(--accent)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .search{flex:1;min-width:200px}
+    input,select,button{padding:10px 12px;border-radius:8px;border:1px solid #e0e4ea;font-size:0.95rem}
+    button{cursor:pointer;background:var(--accent);color:#fff;border:none}
+    .filters{display:flex;gap:8px;align-items:center}
+
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+    .dish{padding:12px;border-radius:10px;border:1px solid #eef2f6;background:linear-gradient(180deg,#fff,#fcfcfc)}
+    .dish h3{margin:0 0 6px 0;font-size:1.05rem}
+    .price{float:right;font-weight:700}
+    .meta{font-size:0.9rem;color:var(--muted);margin-bottom:8px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip{font-size:0.8rem;padding:6px 8px;border-radius:999px;background:#f1f4f7;border:1px solid #e3e7eb}
+
+    .edit-ingredients{margin-top:10px;display:flex;gap:6px}
+    .ingredients-list{font-size:0.92rem;margin:0;padding-left:18px}
+
+    .footer-actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .small{font-size:0.85rem;color:var(--muted)}
+
+    /* responsive tweaks */
+    @media (max-width:600px){header{flex-direction:column;align-items:flex-start} .price{float:none;display:block;margin-top:6px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Carta digital · Fusión España ←→ Argentina</h1>
+        <div class="small">Busca, filtra por alérgenos y edita ingredientes al vuelo.</div>
+      </div>
+      <div class="small">Generado: <span id="timestamp"></span></div>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <input id="search" class="search" placeholder="Buscar plato, ingrediente o alérgeno..." />
+
+        <div class="filters">
+          <select id="alergen-filter">
+            <option value="">-- Filtrar por alérgeno (mostrar todos) --</option>
+            <option value="gluten">Gluten</option>
+            <option value="huevo">Huevo</option>
+            <option value="frutos secos">Frutos secos</option>
+            <option value="lactosa">Lactosa</option>
+            <option value="marisco">Marisco</option>
+            <option value="soja">Soja</option>
+            <option value="pescado">Pescado</option>
+          </select>
+
+          <select id="cuisine-filter">
+            <option value="">-- Tipo (todos) --</option>
+            <option value="es">Español</option>
+            <option value="ar">Argentino</option>
+            <option value="fusion">Fusión</option>
+          </select>
+
+          <button id="reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button id="download-json">Descargar JSON</button>
+        <button id="restore-defaults">Restaurar datos iniciales</button>
+        <div class="small">Cambios se guardan localmente (localStorage).</div>
+      </div>
+
+      <div id="menu" class="menu-grid" style="margin-top:16px"></div>
+
+    </section>
+  </div>
+
+
+  <!-- Datos JSON embebidos: también se puede descargar como archivo -->
+  <script id="menu-json" type="application/json">
+  [
+    {
+      "id": "01",
+      "name": "Empanada Ibérica de Tapas",
+      "price": 8.5,
+      "cuisine": "fusion",
+      "ingredients": ["masa hojaldrada","sobrasada de cerdo ibérico","pimiento asado","aceitunas"],
+      "allergens": ["gluten"]
+    },
+    {
+      "id": "02",
+      "name": "Morcilla & Provoleta",
+      "price": 12,
+      "cuisine": "fusion",
+      "ingredients": ["morcilla de Burgos","provoleta argentina","oregano","aceite de oliva"],
+      "allergens": ["lactosa"]
+    },
+    {
+      "id": "03",
+      "name": "Taco de Rabo de Toro",
+      "price": 14.5,
+      "cuisine": "es",
+      "ingredients": ["rabo de toro estofado","tortilla de maiz","cebolla encurtida","chimichurri"],
+      "allergens": []
+    },
+    {
+      "id": "04",
+      "name": "Bife de Chorizo a la Plancha con Pimientos",
+      "price": 19.5,
+      "cuisine": "ar",
+      "ingredients": ["bife de chorizo 300g","pimientos de padrón","sal gruesa","papas rústicas"],
+      "allergens": []
+    },
+    {
+      "id": "05",
+      "name": "Croqueta de Milanesa",
+      "price": 7,
+      "cuisine": "fusion",
+      "ingredients": ["milanesa desmenuzada","bechamel","harina","huevo"],
+      "allergens": ["gluten","huevo"]
+    },
+    {
+      "id": "06",
+      "name": "Gazpacho con Chimichurri","price": 6.5,
+      "cuisine": "es",
+      "ingredients": ["tomate","pepino","pimiento verde","chimichurri en toque"],
+      "allergens": []
+    }
+  ]
+  </script>
+
+  <script>
+    // util
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    const timestampEl = document.getElementById('timestamp');
+    timestampEl.textContent = new Date().toLocaleString();
+
+    // Load menu: prefer saved version in localStorage, otherwise use embedded JSON
+    function loadMenuData(){
+      const saved = localStorage.getItem('carta_menu_v1');
+      if(saved) return JSON.parse(saved);
+      const raw = document.getElementById('menu-json').textContent.trim();
+      try{ return JSON.parse(raw);}catch(e){console.error('JSON parse error',e); return []}
+    }
+
+    function saveMenuData(data){
+      localStorage.setItem('carta_menu_v1', JSON.stringify(data, null, 2));
+    }
+
+    let menuData = loadMenuData();
+    const initialData = JSON.parse(document.getElementById('menu-json').textContent);
+
+    // render
+    function renderMenu(list){
+      const container = $('#menu');
+      container.innerHTML = '';
+      if(!list.length){ container.innerHTML = '<div class="small">No hay platos que mostrar.</div>'; return }
+      list.forEach(d => {
+        const el = document.createElement('article'); el.className='dish card';
+        el.innerHTML = `
+          <h3>${escapeHtml(d.name)} <span class="price">€${d.price.toFixed(2)}</span></h3>
+          <div class="meta">Tipo: ${d.cuisine.toUpperCase()} · ID: ${d.id}</div>
+          <div><strong>Ingredientes:</strong>
+            <ul class="ingredients-list" data-id="${d.id}">${d.ingredients.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul>
+          </div>
+          <div class="chips"><div class="chip">Alérgenos: ${d.allergens.length? d.allergens.join(', '): '—'}</div></div>
+          <div class="edit-ingredients">
+            <input type="text" placeholder="Añadir ingrediente y Enter" data-add="${d.id}" />
+            <button data-edit="${d.id}">Editar ingredientes</button>
+            <button data-remove="${d.id}">Eliminar plato</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])) }
+
+    // filtering
+    function applyFilters(){
+      const q = $('#search').value.trim().toLowerCase();
+      const al = $('#alergen-filter').value;
+      const cu = $('#cuisine-filter').value;
+      let filtered = menuData.filter(d=>{
+        if(al && d.allergens.map(a=>a.toLowerCase()).indexOf(al.toLowerCase())===-1) return false;
+        if(cu && d.cuisine !== cu) return false;
+        if(!q) return true;
+        // search across name, ingredients, allergens
+        if(d.name.toLowerCase().includes(q)) return true;
+        if(d.ingredients.some(ing=>ing.toLowerCase().includes(q))) return true;
+        if(d.allergens.some(a=>a.toLowerCase().includes(q))) return true;
+        return false;
+      });
+      renderMenu(filtered);
+    }
+
+    // handlers: add ingredient, edit list modal (simple prompt), remove
+    document.addEventListener('click', e=>{
+      const addInput = e.target.closest('[data-add]') ? null : null; // no-op
+      if(e.target.matches('[data-edit]')){
+        const id = e.target.getAttribute('data-edit');
+        const dish = menuData.find(x=>x.id===id);
+        if(!dish) return;
+        const newList = prompt('Editar ingredientes (separados por comas):', dish.ingredients.join(', '));
+        if(newList===null) return; // cancel
+        dish.ingredients = newList.split(',').map(s=>s.trim()).filter(Boolean);
+        saveMenuData(menuData);
+        applyFilters();
+      }
+      if(e.target.matches('[data-remove]')){
+        const id = e.target.getAttribute('data-remove');
+        if(!confirm('¿Eliminar este plato de la carta?')) return;
+        menuData = menuData.filter(x=>x.id!==id);
+        saveMenuData(menuData);
+        applyFilters();
+      }
+    });
+
+    // add ingredient by pressing Enter in input placed in each dish
+    document.addEventListener('keydown', e=>{
+      if(e.key !== 'Enter') return;
+      const focused = document.activeElement;
+      if(!focused || !focused.hasAttribute('data-add')) return;
+      const id = focused.getAttribute('data-add');
+      const val = focused.value.trim(); if(!val) return;
+      const dish = menuData.find(x=>x.id===id); if(!dish) return;
+      dish.ingredients.push(val);
+      focused.value='';
+      saveMenuData(menuData);
+      applyFilters();
+    });
+
+    // sync search/filter inputs
+    $('#search').addEventListener('input', debounce(applyFilters, 200));
+    $('#alergen-filter').addEventListener('change', applyFilters);
+    $('#cuisine-filter').addEventListener('change', applyFilters);
+    $('#reset').addEventListener('click', ()=>{
+      $('#search').value=''; $('#alergen-filter').value=''; $('#cuisine-filter').value=''; applyFilters();
+    });
+
+    // download JSON
+    $('#download-json').addEventListener('click', ()=>{
+      const dataStr = JSON.stringify(menuData, null, 2);
+      const blob = new Blob([dataStr], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='menu.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // restore defaults
+    $('#restore-defaults').addEventListener('click', ()=>{
+      if(!confirm('Restaurar la carta a los datos originales y eliminar cambios guardados?')) return;
+      menuData = JSON.parse(JSON.stringify(initialData));
+      saveMenuData(menuData);
+      applyFilters();
+    });
+
+    // debounce
+    function debounce(fn, wait){ let t; return function(...a){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,a), wait); }}
+
+    // initialize: attach data-add attributes to inputs after render via mutation observer or re-render hack.
+    function attachAddInputs(){
+      // replace inputs created inside render (they have data-add attr) to listen for Enter - already handled globally
+    }
+
+    // initial load
+    function init(){
+      applyFilters();
+    }
+    init();
+  </script>
+
+  <noscript>Esta página funciona mejor con JavaScript habilitado.</noscript>
+</body>
+</html>
